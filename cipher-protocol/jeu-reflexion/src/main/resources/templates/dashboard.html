@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CIPHER — Classement</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
+        *{box-sizing:border-box;margin:0;padding:0;}
+        :root{
+            --bg:#060810;--surface:#0c1020;--surface2:#111827;
+            --border:rgba(99,102,241,.18);--border-bright:rgba(99,102,241,.45);
+            --primary:#6366f1;--primary-glow:rgba(99,102,241,.3);
+            --cyan:#00d4ff;--green:#10b981;--red:#ef4444;--amber:#f59e0b;
+            --text:#e2e8f0;--muted:#64748b;--muted2:#94a3b8;
+        }
+        body{
+            font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);
+            min-height:100vh;padding:32px 20px 60px;
+            display:flex;flex-direction:column;align-items:center;
+            overflow-x:hidden;position:relative;
+        }
+        .grid-bg{position:fixed;inset:0;z-index:0;pointer-events:none;
+            background-image:linear-gradient(rgba(99,102,241,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(99,102,241,.04) 1px,transparent 1px);
+            background-size:40px 40px;}
+        .orb{position:fixed;border-radius:50%;filter:blur(100px);pointer-events:none;z-index:0;}
+        .orb1{width:600px;height:600px;background:radial-gradient(circle,rgba(99,102,241,.1),transparent 70%);top:-200px;right:-200px;}
+        .orb2{width:500px;height:500px;background:radial-gradient(circle,rgba(0,212,255,.07),transparent 70%);bottom:-150px;left:-150px;}
+
+        .page{position:relative;z-index:1;width:100%;max-width:800px;}
+
+        .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:40px;flex-wrap:wrap;gap:12px;}
+        .user-tag{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 18px;}
+        .user-avatar{width:34px;height:34px;border-radius:8px;background:linear-gradient(135deg,rgba(99,102,241,.3),rgba(0,212,255,.2));border:1px solid var(--border-bright);display:flex;align-items:center;justify-content:center;}
+        .user-avatar svg{width:16px;height:16px;}
+        .user-label{font-family:'JetBrains Mono',monospace;font-size:.62rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);}
+        .user-name{font-family:'JetBrains Mono',monospace;font-size:.85rem;font-weight:700;color:var(--cyan);}
+        .topbar-links{display:flex;gap:10px;flex-wrap:wrap;}
+        .btn-nav{
+            display:inline-flex;align-items:center;gap:7px;padding:9px 16px;
+            border:1px solid var(--border);border-radius:8px;text-decoration:none;
+            font-family:'JetBrains Mono',monospace;font-size:.74rem;font-weight:600;letter-spacing:.06em;transition:.2s;
+        }
+        .btn-nav svg{width:15px;height:15px;}
+        .btn-home{background:rgba(99,102,241,.07);color:var(--muted2);}
+        .btn-home:hover{background:rgba(99,102,241,.18);border-color:var(--border-bright);color:var(--primary);}
+        .btn-logout{background:rgba(239,68,68,.06);border-color:rgba(239,68,68,.2);color:#fca5a5;}
+        .btn-logout:hover{background:rgba(239,68,68,.15);border-color:rgba(239,68,68,.4);}
+
+        .page-title{text-align:center;margin-bottom:32px;}
+        .page-title h1{
+            font-family:'JetBrains Mono',monospace;font-size:clamp(1.2rem,3.5vw,1.9rem);font-weight:700;
+            background:linear-gradient(135deg,var(--cyan),var(--primary));
+            -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+            letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px;
+        }
+        .page-title p{font-family:'JetBrains Mono',monospace;color:var(--muted);font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;}
+
+        .table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;position:relative;}
+        .table-wrap::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--primary),transparent);opacity:.7;z-index:1;}
+
+        table{width:100%;border-collapse:collapse;}
+        thead tr{background:rgba(6,8,16,.8);}
+        th{
+            padding:15px 20px;text-align:left;
+            font-family:'JetBrains Mono',monospace;font-size:.65rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);
+            border-bottom:1px solid var(--border);
+        }
+        th:first-child{text-align:center;width:60px;}
+        th:nth-child(3),th:nth-child(4){text-align:center;}
+        td{padding:14px 20px;border-bottom:1px solid rgba(99,102,241,.06);font-size:.95rem;vertical-align:middle;}
+        td:first-child{text-align:center;}
+        td:nth-child(3),td:nth-child(4){text-align:center;}
+        tbody tr:last-child td{border-bottom:none;}
+        tbody tr{transition:background .15s;}
+        tbody tr:hover td{background:rgba(99,102,241,.04);}
+
+        .rank{
+            display:inline-flex;align-items:center;justify-content:center;
+            width:32px;height:32px;border-radius:6px;
+            font-family:'JetBrains Mono',monospace;font-size:.8rem;font-weight:700;
+        }
+        .rank-1{background:linear-gradient(135deg,#ffd700,#f59e0b);color:#1a0e00;box-shadow:0 0 14px rgba(245,158,11,.45);}
+        .rank-2{background:linear-gradient(135deg,#c0c0c0,#94a3b8);color:#0f172a;box-shadow:0 0 12px rgba(148,163,184,.3);}
+        .rank-3{background:linear-gradient(135deg,#cd7f32,#92400e);color:#fef3c7;box-shadow:0 0 12px rgba(180,83,9,.3);}
+        .rank-n{background:rgba(100,116,139,.1);border:1px solid rgba(100,116,139,.2);color:var(--muted);font-size:.75rem;}
+
+        .player-name{font-family:'JetBrains Mono',monospace;font-size:.82rem;font-weight:600;color:var(--text);}
+        .player-me{color:var(--cyan);}
+        .me-tag{margin-left:8px;font-size:.65rem;color:var(--cyan);font-family:'JetBrains Mono',monospace;opacity:.8;}
+        .score-val{font-family:'JetBrains Mono',monospace;font-size:.95rem;font-weight:700;color:var(--cyan);}
+
+        .lvl-badge{display:inline-block;padding:3px 10px;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:.65rem;font-weight:700;letter-spacing:.06em;}
+        .lv1{background:rgba(16,185,129,.1);color:var(--green);border:1px solid rgba(16,185,129,.25);}
+        .lv2{background:rgba(245,158,11,.1);color:var(--amber);border:1px solid rgba(245,158,11,.25);}
+        .lv3{background:rgba(239,68,68,.1);color:#fca5a5;border:1px solid rgba(239,68,68,.25);}
+
+        .empty-state{text-align:center;padding:60px 20px;color:var(--muted);}
+        .empty-icon{width:56px;height:56px;margin:0 auto 18px;display:flex;align-items:center;justify-content:center;background:rgba(99,102,241,.08);border:1px solid var(--border);border-radius:12px;}
+        .empty-icon svg{width:28px;height:28px;}
+        .empty-state p{font-family:'JetBrains Mono',monospace;font-size:.8rem;letter-spacing:.05em;line-height:1.8;}
+    </style>
+</head>
+<body>
+    <div class="grid-bg"></div>
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+
+    <div class="page">
+        <!-- Topbar -->
+        <div class="topbar">
+            <div class="user-tag">
+                <div class="user-avatar">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#00d4ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="user-label">Opérateur</div>
+                    <div class="user-name" th:text="${nomJoueur}">Utilisateur</div>
+                </div>
+            </div>
+            <div class="topbar-links">
+                <a th:href="@{/menu}" class="btn-nav btn-home">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+                    </svg>
+                    Terminal
+                </a>
+                <a th:href="@{/deconnecter}" class="btn-nav btn-logout">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+                    </svg>
+                    Déconnexion
+                </a>
+            </div>
+        </div>
+
+        <!-- Title -->
+        <div class="page-title">
+            <h1>Classement Global</h1>
+            <p>// opérateurs classés par performance //</p>
+        </div>
+
+        <!-- Table -->
+        <div class="table-wrap">
+            <div th:if="${#lists.isEmpty(historique)}" class="empty-state">
+                <div class="empty-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+                    </svg>
+                </div>
+                <p>&gt; Aucune session terminée.<br>&gt; Complétez une séquence pour apparaître ici.</p>
+            </div>
+
+            <table th:unless="${#lists.isEmpty(historique)}">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Opérateur</th>
+                        <th>Score</th>
+                        <th>Niveau</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="p, stat : ${historique}">
+                        <td>
+                            <span th:if="${stat.index == 0}" class="rank rank-1">01</span>
+                            <span th:if="${stat.index == 1}" class="rank rank-2">02</span>
+                            <span th:if="${stat.index == 2}" class="rank rank-3">03</span>
+                            <span th:if="${stat.index >= 3}" class="rank rank-n" th:text="${stat.index + 1}"></span>
+                        </td>
+                        <td>
+                            <span th:class="${p.nomJoueur == nomJoueur ? 'player-name player-me' : 'player-name'}"
+                                  th:text="${p.nomJoueur}">Opérateur</span>
+                            <span th:if="${p.nomJoueur == nomJoueur}" class="me-tag">[vous]</span>
+                        </td>
+                        <td><span class="score-val" th:text="${p.score}">0</span></td>
+                        <td>
+                            <span th:class="'lvl-badge lv' + ${p.niveau}"
+                                  th:text="${p.niveau == 1 ? 'LVL-1 AGENT' : (p.niveau == 2 ? 'LVL-2 OPÉRATEUR' : 'LVL-3 FANTÔME')}">Agent</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

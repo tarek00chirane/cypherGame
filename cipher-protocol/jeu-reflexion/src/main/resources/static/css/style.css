@@ -1,0 +1,3 @@
+/* Global reset — pages handle all their own styling inline */
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
